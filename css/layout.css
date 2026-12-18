@@ -46,3 +46,41 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 }
 #statusbar .on { color: var(--ring); }
 .grow { flex-grow: 1; }
+
+/* ---- Below 1280 px: no rings, the hub first, modules flow (spec §11) ---- */
+@media (max-width: 1279px) {
+  body { overflow: auto; height: auto; }
+  #stage { height: auto; overflow: visible; }
+  #scene {
+    position: static; transform: none; width: auto; height: auto; padding: 16px 16px 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start;
+  }
+  #reactor { display: none; }
+  .topbar, #statusbar { position: static; width: auto; grid-column: 1 / -1; margin: -16px -16px 0; flex-wrap: wrap; height: auto; min-height: 60px; padding: 10px 16px; }
+  #statusbar { margin: 0 -16px; gap: 8px 20px; min-height: 36px; }
+  .theme-switch { flex-wrap: wrap; }
+  #scene > .module, #scene > #core { position: relative; left: auto; top: auto; width: auto; }
+  #scene > #core { grid-column: 1 / -1; order: -1; height: auto; }
+  #prompt-output { height: 240px; }
+  #monologue { position: fixed; width: auto; left: 16px; right: 16px; bottom: 56px; }
+  .topbar { order: -2; }
+  #statusbar { order: 99; }
+}
+
+/* ---- Below 900 px: one column in spec order, 44 px touch targets ---- */
+@media (max-width: 899px) {
+  #scene { grid-template-columns: minmax(0, 1fr); }
+  [data-module="A0"] { order: 1; } [data-module="A1"] { order: 2; } [data-module="A2"] { order: 3; }
+  [data-module="B1"] { order: 4; } [data-module="B2"] { order: 5; } [data-module="P"] { order: 6; }
+  #batch { order: 7; } [data-module="B3"] { order: 8; }
+  .seg-row { flex-direction: column; align-items: stretch; gap: 4px; }
+  .row-label { width: auto; }
+  .seg span, .theme-switch button, .presets button, .core-row button, .select-row select, #batch button, #batch input { min-height: 44px; }
+  .seg label { min-height: 44px; }
+  .presets { flex-wrap: wrap; }
+  .presets button { flex: 1 1 40%; }
+  .theme-switch button { flex: 1 1 22%; }
+  .theme-switch { width: 100%; }
+  #batch { flex-wrap: wrap; }
+  .core-head { flex-wrap: wrap; }
+}
