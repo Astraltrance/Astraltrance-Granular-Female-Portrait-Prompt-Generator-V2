@@ -27,3 +27,15 @@ switcher.addEventListener('click', (e) => {
   const b = e.target.closest('[data-theme-choice]');
   if (b) theme.set(b.dataset.themeChoice);
 });
+
+// Spokes from the hub to every module; the last changed module lights up.
+import { computeSpokes, drawSpokes, moduleRects } from './spokes.js';
+const CENTER = { x: 720, y: 466 };
+let lastModule = null;
+const redrawSpokes = () => drawSpokes($('#reactor'), computeSpokes(CENTER, moduleRects(document)), lastModule);
+redrawSpokes();
+window.addEventListener('resize', redrawSpokes);
+document.addEventListener('change', (e) => {
+  const mod = e.target.closest('[data-module]');
+  if (mod) { lastModule = mod.dataset.module; redrawSpokes(); }
+});

@@ -20,7 +20,19 @@
     <nav class="theme-switch" aria-label="Färgtema" id="theme-switch"></nav>
   </header>
 
-  <svg id="reactor" aria-hidden="true" viewBox="0 0 1440 900" width="1440" height="900"></svg>
+  <svg id="reactor" aria-hidden="true" viewBox="0 0 1440 900" width="1440" height="900">
+    <circle class="ring ring-static" cx="720" cy="466" r="352"/>
+    <g id="rings">
+      <g class="rot cw"><g class="spin spin-cw">
+        <circle class="ring ring-outer" cx="720" cy="466" r="322"/>
+        <circle class="dot-outer" cx="720" cy="144" r="5"/>
+      </g></g>
+      <g class="rot ccw"><g class="spin spin-ccw">
+        <circle class="ring ring-inner" cx="720" cy="466" r="298"/>
+        <rect class="dot-inner" x="716" y="760" width="8" height="8"/>
+      </g></g>
+    </g>
+  </svg>
 
   <section class="module" data-module="P" aria-labelledby="h-P">
     <h2 id="h-P"><span class="code">P</span>Presets</h2>

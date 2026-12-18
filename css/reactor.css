@@ -1,0 +1,22 @@
+/* Rings and spokes (spec §5.3, §7). */
+#reactor .ring { fill: none; }
+#reactor .ring-static { stroke: var(--border); stroke-width: 1; stroke-dasharray: 60 10 4 10; }
+#reactor .ring-outer { stroke: var(--ring); stroke-opacity: .75; stroke-width: 4; stroke-dasharray: 30 14; }
+#reactor .ring-inner { stroke: var(--acc); stroke-opacity: .55; stroke-width: 8; stroke-dasharray: 2 10; }
+#reactor .dot-outer { fill: var(--ring); }
+#reactor .dot-inner { fill: var(--acc); }
+#reactor .rot, #reactor .spin { transform-box: view-box; transform-origin: 720px 466px; }
+#reactor .rot.cw  { animation: rot-cw 60s linear infinite; }
+#reactor .rot.ccw { animation: rot-ccw 45s linear infinite; }
+@keyframes rot-cw  { to { transform: rotate(360deg); } }
+@keyframes rot-ccw { to { transform: rotate(-360deg); } }
+
+#reactor .spoke { stroke: var(--border); stroke-width: 1.5px; }
+#reactor .spoke.active { stroke: var(--ring); stroke-width: 3px; }
+#reactor .node { fill: var(--bg); stroke: var(--border); stroke-width: 2; }
+#reactor .node.active { stroke: var(--ring); }
+#reactor .pulse { stroke: var(--acc); stroke-width: 3; stroke-dasharray: 14 160; stroke-linecap: round; opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  #reactor .rot.cw, #reactor .rot.ccw { animation: none; }
+}
