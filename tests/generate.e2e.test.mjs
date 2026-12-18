@@ -22,7 +22,7 @@ test('boots from BOOT to IDLE with output actions disabled', async () => {
     assert.equal(await disabled(a.page, '#generate-btn'), false);
     assert.equal(await disabled(a.page, '#copy-btn'), true);
     assert.equal(await disabled(a.page, '#download-btn'), true);
-    assert.equal(await a.page.getAttribute('#core-status', 'aria-live'), 'polite');
+    assert.equal(await a.page.getAttribute('#sr-status', 'aria-live'), 'polite');
     assert.equal(await a.page.getAttribute('#reactor', 'aria-hidden'), 'true');
   } finally { await a.close(); }
 });

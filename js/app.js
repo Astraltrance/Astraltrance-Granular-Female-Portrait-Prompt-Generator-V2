@@ -59,7 +59,8 @@ import { playGenerateFx } from './fx.js';
 const out = $('#prompt-output');
 const actionButtons = () => [$('#generate-btn'), $('#batch-run'), ...document.querySelectorAll('[data-preset]')];
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const state = { generator: null, prompt: '', semantic: false, lastWasBatch: false };
+const state = { generator: null, prompt: '', semantic: false, lastWasBatch: false, busy: false, logShown: 200 };
+const LOG_PAGE = 200;
 const log = createLog(store);
 window.__reactor = state;
 
@@ -67,6 +68,9 @@ const PLACEHOLDER = out.placeholder;
 function setStatus(s) {
   $('#core-status').textContent = s;
   $('#sb-core').textContent = s;
+  // One polite live region announces status, and the counts once a prompt is ready (spec §10).
+  const { chars, words } = countStats(out.value);
+  $('#sr-status').textContent = s === 'READY' ? `READY, ${chars} characters, ${words} words` : s;
   if (s !== 'FAULT') {
     document.documentElement.classList.remove('fault');
     $('#statusbar .on').textContent = '● SYS ONLINE';
@@ -100,11 +104,16 @@ export function renderLog() {
   const list = $('#log-list');
   const entries = log.list();
   $('#log-empty').hidden = entries.length > 0;
-  list.replaceChildren(...entries.slice(0, 200).map((e) => {
+  const remaining = entries.length - state.logShown;
+  const more = $('#log-more');
+  more.hidden = remaining <= 0;
+  more.textContent = `Show ${Math.min(LOG_PAGE, Math.max(remaining, 0))} more`;
+  list.replaceChildren(...entries.slice(0, state.logShown).map((e) => {
     const li = document.createElement('li');
     li.dataset.id = e.id;
     const b = document.createElement('button');
     b.type = 'button';
+    b.disabled = state.busy;
     const ts = document.createElement('span'); ts.className = 'ts';
     ts.textContent = new Date(e.ts).toTimeString().slice(0, 8);
     const t = document.createElement('span'); t.className = 'txt';
@@ -143,7 +152,18 @@ document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); if (!$('#generate-btn').disabled) generate(); }
 });
 for (const b of document.querySelectorAll('[data-preset]')) b.addEventListener('click', () => generatePreset(b.dataset.preset));
-out.addEventListener('input', () => { state.prompt = out.value; state.lastWasBatch = false; updateCounts(); });
+out.addEventListener('input', () => {
+  state.prompt = out.value;
+  state.lastWasBatch = false;
+  updateCounts();
+  if (state.generator && !document.documentElement.classList.contains('fault')) setStatus(out.value.trim() ? 'READY' : 'IDLE');
+});
+
+/** What Copy and Download hand out: the whole last batch when the hub shows a batch result. */
+function outputText() {
+  const batch = state.lastWasBatch ? log.lastBatch() : [];
+  return batch.length ? batch.map((e) => e.text).join('\n\n') : out.value;
+}
 
 $('#semantic-toggle').addEventListener('click', (e) => {
   state.semantic = !state.semantic;
@@ -156,9 +176,27 @@ $('#semantic-toggle').addEventListener('click', (e) => {
 
 $('#copy-btn').addEventListener('click', async (e) => {
   const b = e.currentTarget;
-  try { await navigator.clipboard.writeText(out.value); b.textContent = 'Copied'; } catch { b.textContent = 'Failed'; }
+  const text = outputText();
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = copyFallback(text); }
+  b.textContent = ok ? 'Copied' : 'Failed';
   setTimeout(() => { b.textContent = 'Copy'; }, 1500);
 });
+
+/** execCommand copy for browsers without the async clipboard (e.g. plain-HTTP LAN addresses), as V1. */
+function copyFallback(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+  document.body.append(ta);
+  ta.focus(); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  ta.remove();
+  out.focus({ preventScroll: true });
+  return ok;
+}
 
 function downloadText(text) {
   const a = document.createElement('a');
@@ -168,8 +206,7 @@ function downloadText(text) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 $('#download-btn').addEventListener('click', () => {
-  const batch = state.lastWasBatch ? log.lastBatch() : [];
-  const text = batch.length ? batch.map((e) => e.text).join('\n\n') : out.value;
+  const text = outputText();
   if (text.trim()) downloadText(text);
 });
 
@@ -177,11 +214,16 @@ $('#download-btn').addEventListener('click', () => {
 $('#log-list').addEventListener('click', (e) => {
   const li = e.target.closest('li[data-id]');
   const entry = li && log.get(li.dataset.id);
-  if (!entry) return;
+  if (!entry || state.busy) return;
   show(entry.text);
   state.lastWasBatch = false;
-  setStatus('READY');
+  if (state.generator && !document.documentElement.classList.contains('fault')) setStatus('READY');
 });
+$('#log-more').addEventListener('click', () => { state.logShown += LOG_PAGE; renderLog(); });
+function setBusy(b) {
+  state.busy = b;
+  for (const btn of document.querySelectorAll('#log-list button')) btn.disabled = b;
+}
 
 function batchSize() {
   const input = $('#batch-size');
@@ -200,6 +242,7 @@ export async function runBatch(count) {
   const big = count > 100;
   const texts = [];
   setReady(false);
+  setBusy(true);
   setStatus('WORKING');
   try {
     for (let i = 0; i < count; i++) {
@@ -220,6 +263,7 @@ export async function runBatch(count) {
     fault('Batch failed. Try again.');
   } finally {
     $('#sb-extra').textContent = '';
+    setBusy(false);
     setReady(true);
   }
   return texts;

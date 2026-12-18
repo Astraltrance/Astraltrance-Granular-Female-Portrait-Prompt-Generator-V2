@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sv" data-theme="day">
+<html lang="en" data-theme="day">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,7 +17,7 @@
 <div id="scene">
   <header class="topbar">
     <h1 class="wordmark"><span class="wm-main">Reactor</span> <span class="wm-sub">// twin ring</span></h1>
-    <nav class="theme-switch" aria-label="Färgtema" id="theme-switch"></nav>
+    <nav class="theme-switch" aria-label="Color theme" id="theme-switch"></nav>
   </header>
 
   <svg id="reactor" aria-hidden="true" viewBox="0 0 1440 900" width="1440" height="900">
@@ -52,9 +52,10 @@
 
   <section id="core" aria-label="Prompt core">
     <div class="scan" aria-hidden="true"></div>
+    <div id="sr-status" class="sr-only" aria-live="polite"></div>
     <div class="core-head">
       <span class="core-title">CORE</span><span class="rule"></span>
-      <span id="core-status" aria-live="polite">BOOT</span>
+      <span id="core-status">BOOT</span>
       <span>·</span><span id="char-count">0 ch</span><span id="word-count">0 w</span>
     </div>
     <label class="sr-only" for="prompt-output">Prompt</label>
@@ -81,6 +82,7 @@
     <h2 id="h-B3"><span class="code">B3</span>Log</h2>
     <p class="log-empty" id="log-empty">No prompts yet. Generate and batch runs land here – click one to bring it back.</p>
     <ol class="log-list" id="log-list"></ol>
+    <button type="button" id="log-more" class="log-more" hidden>Show more</button>
   </section>
 
   <pre id="monologue" aria-live="off"></pre>

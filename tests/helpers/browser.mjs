@@ -2,8 +2,16 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
+import { execSync } from 'node:child_process';
+import { join } from 'node:path';
+
+// Use a local or NODE_PATH playwright if there is one, else the globally installed one (npm i -g playwright).
+function loadPlaywright() {
+  try { return createRequire(import.meta.url)('playwright'); } catch { /* fall through to the global install */ }
+  const globalRoot = execSync('npm root -g', { encoding: 'utf8' }).trim();
+  return createRequire(join(globalRoot, 'noop.js'))('playwright');
+}
+const { chromium } = loadPlaywright();
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 /** Opens the app in Chromium. Collects page errors in `errors`. */

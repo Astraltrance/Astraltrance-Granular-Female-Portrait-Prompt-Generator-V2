@@ -33,8 +33,16 @@ npm start
 npm test
 ```
 
-Enhetstester körs med Node (`node --test`), end-to-end-tester med Playwright och Chromium. Playwright installeras inte
-som beroende: testerna laddar en redan installerad `playwright` (t.ex. `npm i -g playwright && npx playwright install chromium`).
+Enhetstester körs med Node (`node --test`), end-to-end-tester med Playwright och Chromium. Playwright är inget beroende i
+`package.json`: testerna använder en lokal installation om den finns, annars den globala (`npm root -g`). En gång per dator:
+
+```bash
+npm i -g playwright
+```
+
+```bash
+npx playwright install chromium
+```
 
 ## Dokument
 

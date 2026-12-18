@@ -44,6 +44,12 @@
   width: 100%; display: flex; gap: 10px; text-align: left; padding: 6px 10px; border: 1px solid var(--border);
   background: var(--seg); color: var(--text); font-size: 13px; line-height: 1.4;
 }
+.log-more {
+  height: 30px; border: 1px dashed var(--border); background: transparent; color: var(--dim); font-size: 13px; font-weight: 600;
+}
+.log-more:hover { color: var(--text); border-color: var(--acc); }
+.log-more[hidden] { display: none; }
+.log-list button:disabled { cursor: wait; }
 .log-list .ts { font-family: var(--f-mono); color: var(--ring); flex-shrink: 0; }
 
 #batch { flex-direction: row; align-items: center; gap: 10px; padding: 8px 14px; }
