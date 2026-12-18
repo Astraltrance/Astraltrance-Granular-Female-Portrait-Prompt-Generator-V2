@@ -118,7 +118,7 @@ document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); if (!$('#generate-btn').disabled) generate(); }
 });
 for (const b of document.querySelectorAll('[data-preset]')) b.addEventListener('click', () => generatePreset(b.dataset.preset));
-out.addEventListener('input', () => { state.prompt = out.value; updateCounts(); });
+out.addEventListener('input', () => { state.prompt = out.value; state.lastWasBatch = false; updateCounts(); });
 
 $('#semantic-toggle').addEventListener('click', (e) => {
   state.semantic = !state.semantic;
@@ -142,7 +142,64 @@ function downloadText(text) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-$('#download-btn').addEventListener('click', () => { if (out.value.trim()) downloadText(out.value); });
+$('#download-btn').addEventListener('click', () => {
+  const batch = state.lastWasBatch ? log.lastBatch() : [];
+  const text = batch.length ? batch.map((e) => e.text).join('\n\n') : out.value;
+  if (text.trim()) downloadText(text);
+});
+
+// ---- Log panel and batch -------------------------------------------------
+$('#log-list').addEventListener('click', (e) => {
+  const li = e.target.closest('li[data-id]');
+  const entry = li && log.get(li.dataset.id);
+  if (!entry) return;
+  show(entry.text);
+  state.lastWasBatch = false;
+  setStatus('READY');
+});
+
+function batchSize() {
+  const input = $('#batch-size');
+  const n = Number.parseInt(input.value, 10);
+  const v = Number.isFinite(n) ? Math.min(1000, Math.max(1, n)) : 10;
+  input.value = String(v);
+  $('#batch-run').textContent = `Run ×${v}`;
+  return v;
+}
+$('#batch-size').addEventListener('change', batchSize);
+
+/** Generates `count` prompts with the current controls; all land in the log as one batch. */
+export async function runBatch(count) {
+  if (!state.generator) return [];
+  const prefs = buildPreferences(readValues(document), state.semantic);
+  const big = count > 100;
+  const texts = [];
+  setReady(false);
+  setStatus('WORKING');
+  try {
+    for (let i = 0; i < count; i++) {
+      texts.push(await state.generator.generatePrompt({ ...prefs }));
+      if (big && (i + 1) % 25 === 0) {
+        $('#sb-extra').textContent = `BATCH ${i + 1}/${count}`;
+        await new Promise((r) => requestAnimationFrame(() => r()));
+      }
+    }
+    log.addMany(texts, `b${Date.now().toString(36)}`);
+    state.lastWasBatch = true;
+    show(texts.at(-1));
+    renderLog();
+    setStatus('READY');
+    playGenerateFx(document, { reducedMotion: reducedMotion() });
+  } catch (err) {
+    console.error(err);
+    setStatus('FAULT');
+  } finally {
+    $('#sb-extra').textContent = '';
+    setReady(true);
+  }
+  return texts;
+}
+$('#batch-run').addEventListener('click', () => runBatch(batchSize()));
 
 async function boot() {
   setReady(false);
