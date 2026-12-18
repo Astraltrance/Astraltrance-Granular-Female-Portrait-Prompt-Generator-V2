@@ -225,3 +225,8 @@ async function boot() {
   }
 }
 boot();
+
+// ---- Monologue easter egg (kept from V1) ---------------------------------
+import { createMonologue } from './monologue.js';
+const monologue = createMonologue($('#monologue'));
+$('#monologue-btn').addEventListener('click', () => monologue.toggle());
