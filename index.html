@@ -8,12 +8,79 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/modules.css">
+  <link rel="stylesheet" href="css/reactor.css">
 </head>
 <body>
+<div id="stage">
+<div id="scene">
   <header class="topbar">
-    <div class="wordmark"><span class="wm-main">REACTOR</span> <span class="wm-sub">// twin ring</span></div>
+    <h1 class="wordmark"><span class="wm-main">Reactor</span> <span class="wm-sub">// twin ring</span></h1>
     <nav class="theme-switch" aria-label="Färgtema" id="theme-switch"></nav>
   </header>
+
+  <svg id="reactor" aria-hidden="true" viewBox="0 0 1440 900" width="1440" height="900"></svg>
+
+  <section class="module" data-module="P" aria-labelledby="h-P">
+    <h2 id="h-P"><span class="code">P</span>Presets</h2>
+    <div class="presets">
+      <button type="button" data-preset="fantasy">Fantasy</button>
+      <button type="button" data-preset="modern">Modern</button>
+      <button type="button" data-preset="vintage">Vintage</button>
+      <button type="button" data-preset="natural">Natural</button>
+    </div>
+  </section>
+
+  <section class="module" data-module="A1" aria-labelledby="h-A1"><h2 id="h-A1"><span class="code">A1</span>Appearance</h2></section>
+  <section class="module" data-module="A2" aria-labelledby="h-A2"><h2 id="h-A2"><span class="code">A2</span>Outfit &amp; fabric</h2></section>
+  <section class="module" data-module="A0" aria-labelledby="h-A0"><h2 id="h-A0"><span class="code">A0</span>Base</h2></section>
+  <section class="module" data-module="B1" aria-labelledby="h-B1"><h2 id="h-B1"><span class="code">B1</span>Accessories</h2></section>
+  <section class="module" data-module="B2" aria-labelledby="h-B2"><h2 id="h-B2"><span class="code">B2</span>Scene</h2></section>
+  <section class="module" data-module="B3" aria-labelledby="h-B3">
+    <h2 id="h-B3"><span class="code">B3</span>Log</h2>
+    <p class="log-empty" id="log-empty">No prompts yet. Generate and batch runs land here – click one to bring it back.</p>
+    <ol class="log-list" id="log-list"></ol>
+  </section>
+
+  <section id="core" aria-label="Prompt core">
+    <div class="scan" aria-hidden="true"></div>
+    <div class="core-head">
+      <span class="core-title">CORE</span><span class="rule"></span>
+      <span id="core-status" aria-live="polite">BOOT</span>
+      <span>·</span><span id="char-count">0 ch</span><span id="word-count">0 w</span>
+    </div>
+    <label class="sr-only" for="prompt-output">Prompt</label>
+    <textarea id="prompt-output" spellcheck="false" placeholder="Press GENERATE to build a prompt."></textarea>
+    <div class="core-row">
+      <button type="button" id="generate-btn" class="primary" disabled>GENERATE</button>
+      <button type="button" id="copy-btn" disabled>Copy</button>
+    </div>
+    <div class="core-row">
+      <button type="button" id="semantic-toggle" aria-pressed="false">Semantic: off</button>
+      <button type="button" id="download-btn" disabled>Download .txt</button>
+    </div>
+  </section>
+
+  <section id="batch" class="module" aria-label="Batch">
+    <span class="batch-title">BATCH</span>
+    <label for="batch-size">Prompts</label>
+    <input type="number" id="batch-size" min="1" max="1000" value="10">
+    <span class="grow"></span>
+    <button type="button" id="batch-run">Run ×10</button>
+  </section>
+
+  <footer id="statusbar">
+    <span class="on">● SYS ONLINE</span>
+    <span>CORE <span id="sb-core">BOOT</span></span>
+    <span>THEME <span id="sb-theme">DAY</span></span>
+    <span>TWIN RING · OUTER CW / INNER CCW</span>
+    <span class="grow"></span>
+    <span id="sb-extra"></span>
+    <span>FLUX KREA · AURORA 1.0</span>
+  </footer>
+</div>
+</div>
   <script src="data-loader.js"></script>
   <script src="generator.js"></script>
   <script type="module" src="js/app.js"></script>
