@@ -73,8 +73,8 @@
 
 /* Monologue easter egg (kept from V1). */
 #monologue {
-  position: absolute; right: 32px; bottom: 48px; width: 520px; margin: 0; padding: 0; z-index: 5; pointer-events: none;
-  font-family: var(--f-mono); font-size: 14px; line-height: 1.6; color: var(--acc); white-space: pre-wrap;
+  position: absolute; left: 32px; top: 744px; width: 420px; margin: 0; padding: 0; z-index: 5; pointer-events: none;
+  font-family: var(--f-mono); font-size: 11px; line-height: 1.45; color: var(--acc); white-space: pre-wrap;
   text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg);
 }
 #monologue:empty { display: none; }
@@ -83,3 +83,6 @@
   font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
 }
 #monologue-btn:hover { color: var(--acc); border-color: var(--acc); }
+
+/* FAULT state */
+.fault #core-status, .fault #sb-core, .fault #statusbar .on { color: var(--acc); }

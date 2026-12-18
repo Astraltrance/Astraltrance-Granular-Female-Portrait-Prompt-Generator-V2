@@ -15,19 +15,28 @@ export function computeSpokes(center, rects) {
   return out;
 }
 
-/** Draws one spoke, one outward pulse line and one end node per module. Spokes sit under the hub. */
+/**
+ * Draws one spoke, one outward pulse line and one end node per module. Spokes sit under the hub.
+ * Existing elements are updated in place so a running pulse animation survives a redraw.
+ */
 export function drawSpokes(svg, spokes, activeId) {
   let layer = svg.querySelector('#spokes');
   if (!layer) { layer = document.createElementNS(SVG, 'g'); layer.id = 'spokes'; svg.append(layer); }
-  layer.replaceChildren();
-  const mk = (tag, attrs) => { const el = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); return el; };
+  const get = (tag, cls, id) => {
+    let el = layer.querySelector(`${tag}.${cls}[data-spoke="${id}"]`);
+    if (!el) { el = document.createElementNS(SVG, tag); el.classList.add(cls); el.setAttribute('data-spoke', id); layer.append(el); }
+    return el;
+  };
+  const set = (el, attrs) => { for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); };
   for (const [id, s] of Object.entries(spokes)) {
     const on = id === activeId;
-    layer.append(
-      mk('line', { class: `spoke${on ? ' active' : ''}`, 'data-spoke': id, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 }),
-      mk('line', { class: 'pulse', 'data-spoke': id, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 }),
-      mk('circle', { class: `node${on ? ' active' : ''}`, cx: s.x2, cy: s.y2, r: 6 }),
-    );
+    const line = get('line', 'spoke', id);
+    set(line, { x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 });
+    line.classList.toggle('active', on);
+    set(get('line', 'pulse', id), { x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 });
+    const node = get('circle', 'node', id);
+    set(node, { cx: s.x2, cy: s.y2, r: 6 });
+    node.classList.toggle('active', on);
   }
 }
 

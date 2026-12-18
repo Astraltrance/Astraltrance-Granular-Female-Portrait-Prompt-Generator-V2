@@ -1,22 +1,23 @@
-/* Palettes from spec §6. on = text on accent fills. */
+/* Palettes from spec §6. on = text on accent fills.
+   --border is lifted from the spec values just enough to reach 3:1 against --panel and --seg (spec §6 contrast rule). */
 :root, [data-theme="day"] {
-  --bg:#e8ecf1; --panel:#ffffff; --seg:#e4e9ef; --border:#b4bfcc; --text:#0f1722; --dim:#4c5866;
+  --bg:#e8ecf1; --panel:#ffffff; --seg:#e4e9ef; --border:#7a8490; --text:#0f1722; --dim:#4c5866;
   --acc:#0b5fbf; --on:#ffffff; --ring:#0b5fbf; --grid:rgba(15,23,34,.07);
 }
 [data-theme="night"] {
-  --bg:#0a0e15; --panel:#111824; --seg:#0b111a; --border:#2c394c; --text:#dfe7f1; --dim:#8d9cae;
+  --bg:#0a0e15; --panel:#111824; --seg:#0b111a; --border:#5b6677; --text:#dfe7f1; --dim:#8d9cae;
   --acc:#58c4ff; --on:#04121c; --ring:#58c4ff; --grid:rgba(120,160,210,.08);
 }
 [data-theme="amber"] {
-  --bg:#090805; --panel:#14120a; --seg:#0c0b06; --border:#4d4521; --text:#f5edd3; --dim:#b6ab88;
+  --bg:#090805; --panel:#14120a; --seg:#0c0b06; --border:#6a623f; --text:#f5edd3; --dim:#b6ab88;
   --acc:#ffc21a; --on:#1a1400; --ring:#ffc21a; --grid:rgba(255,194,26,.08);
 }
 [data-theme="red"] {
-  --bg:#080707; --panel:#120d0d; --seg:#0b0808; --border:#4d2121; --text:#f3e7e7; --dim:#b89e9e;
+  --bg:#080707; --panel:#120d0d; --seg:#0b0808; --border:#7b5858; --text:#f3e7e7; --dim:#b89e9e;
   --acc:#ff4040; --on:#160404; --ring:#ff4040; --grid:rgba(255,64,64,.08);
 }
 [data-theme="green"] {
-  --bg:#040907; --panel:#0a130e; --seg:#060c09; --border:#1f4d31; --text:#d8f6e1; --dim:#89b397;
+  --bg:#040907; --panel:#0a130e; --seg:#060c09; --border:#406b51; --text:#d8f6e1; --dim:#89b397;
   --acc:#3dff8f; --on:#03140a; --ring:#3dff8f; --grid:rgba(61,255,143,.08);
 }
 [data-theme="blueprint"] {
@@ -24,7 +25,7 @@
   --acc:#ffffff; --on:#0b3a6e; --ring:#ffffff; --grid:rgba(255,255,255,.13);
 }
 [data-theme="neon"] {
-  --bg:#14072b; --panel:#1f0d3f; --seg:#170933; --border:#5a2a8c; --text:#f6eaff; --dim:#cdb0ec;
+  --bg:#14072b; --panel:#1f0d3f; --seg:#170933; --border:#7c54a5; --text:#f6eaff; --dim:#cdb0ec;
   --acc:#ff3ec8; --on:#1a0016; --ring:#27e8ff; --grid:rgba(39,232,255,.08);
 }
 :root {

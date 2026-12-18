@@ -57,7 +57,8 @@ test('every theme meets AA contrast for text and accent', async () => {
         const cs = getComputedStyle(document.documentElement);
         const v = (n) => cs.getPropertyValue(n).trim();
         out.push({ key, text: ratio(v('--text'), v('--panel')), dim: ratio(v('--dim'), v('--panel')),
-          acc: ratio(v('--acc'), v('--panel')), on: ratio(v('--on'), v('--acc')) });
+          acc: ratio(v('--acc'), v('--panel')), on: ratio(v('--on'), v('--acc')),
+          border: ratio(v('--border'), v('--panel')), borderSeg: ratio(v('--border'), v('--seg')) });
       }
       return out;
     });
@@ -66,6 +67,8 @@ test('every theme meets AA contrast for text and accent', async () => {
       assert.ok(r.dim >= 4.5, `${r.key} dim ${r.dim.toFixed(2)}`);
       assert.ok(r.acc >= 3, `${r.key} acc ${r.acc.toFixed(2)}`);
       assert.ok(r.on >= 4.5, `${r.key} on-acc ${r.on.toFixed(2)}`);
+      assert.ok(r.border >= 3, `${r.key} border/panel ${r.border.toFixed(2)}`);
+      assert.ok(r.borderSeg >= 3, `${r.key} border/seg ${r.borderSeg.toFixed(2)}`);
     }
   } finally { await a.close(); }
 });

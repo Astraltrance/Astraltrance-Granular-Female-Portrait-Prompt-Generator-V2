@@ -49,11 +49,6 @@
   <section class="module" data-module="A0" aria-labelledby="h-A0"><h2 id="h-A0"><span class="code">A0</span>Base</h2></section>
   <section class="module" data-module="B1" aria-labelledby="h-B1"><h2 id="h-B1"><span class="code">B1</span>Accessories</h2></section>
   <section class="module" data-module="B2" aria-labelledby="h-B2"><h2 id="h-B2"><span class="code">B2</span>Scene</h2></section>
-  <section class="module" data-module="B3" aria-labelledby="h-B3">
-    <h2 id="h-B3"><span class="code">B3</span>Log</h2>
-    <p class="log-empty" id="log-empty">No prompts yet. Generate and batch runs land here – click one to bring it back.</p>
-    <ol class="log-list" id="log-list"></ol>
-  </section>
 
   <section id="core" aria-label="Prompt core">
     <div class="scan" aria-hidden="true"></div>
@@ -80,6 +75,12 @@
     <input type="number" id="batch-size" min="1" max="1000" value="10">
     <span class="grow"></span>
     <button type="button" id="batch-run">Run ×10</button>
+  </section>
+
+  <section class="module" data-module="B3" aria-labelledby="h-B3">
+    <h2 id="h-B3"><span class="code">B3</span>Log</h2>
+    <p class="log-empty" id="log-empty">No prompts yet. Generate and batch runs land here – click one to bring it back.</p>
+    <ol class="log-list" id="log-list"></ol>
   </section>
 
   <pre id="monologue" aria-live="off"></pre>

@@ -62,7 +62,7 @@ button:disabled { cursor: not-allowed; opacity: .45; }
   #scene > .module, #scene > #core { position: relative; left: auto; top: auto; width: auto; }
   #scene > #core { grid-column: 1 / -1; order: -1; height: auto; }
   #prompt-output { height: 240px; }
-  #monologue { position: fixed; width: auto; left: 16px; right: 16px; bottom: 56px; }
+  #monologue { position: fixed; width: auto; top: auto; left: 16px; right: 16px; bottom: 56px; font-size: 13px; }
   .topbar { order: -2; }
   #statusbar { order: 99; }
 }

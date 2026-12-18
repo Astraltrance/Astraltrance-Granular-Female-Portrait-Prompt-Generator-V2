@@ -3,6 +3,10 @@ import { renderModules } from './render.js';
 
 const $ = (s) => document.querySelector(s);
 
+// Reading localStorage itself throws when the browser blocks site storage; run without persistence then.
+let store = null;
+try { store = window.localStorage; } catch { store = null; }
+
 // Scale the 1440×900 scene to the window.
 function fit() {
   const s = Math.min(window.innerWidth / 1440, window.innerHeight / 900);
@@ -19,7 +23,7 @@ for (const key of THEME_ORDER) {
   b.type = 'button'; b.dataset.themeChoice = key; b.textContent = THEME_NAMES[key];
   switcher.append(b);
 }
-const theme = initTheme(document, localStorage, (q) => window.matchMedia(q), ({ choice, key }) => {
+const theme = initTheme(document, store, (q) => window.matchMedia(q), ({ choice, key }) => {
   for (const b of switcher.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.themeChoice === choice));
   $('#sb-theme').textContent = (choice === 'auto' ? `AUTO/${THEME_NAMES[key]}` : THEME_NAMES[key]).toUpperCase();
 });
@@ -35,6 +39,11 @@ let lastModule = null;
 const redrawSpokes = () => drawSpokes($('#reactor'), computeSpokes(CENTER, moduleRects(document)), lastModule);
 redrawSpokes();
 window.addEventListener('resize', redrawSpokes);
+// Module heights change when web fonts arrive or content grows; keep spoke ends on the modules.
+if ('ResizeObserver' in window) {
+  const ro = new ResizeObserver(() => redrawSpokes());
+  for (const m of document.querySelectorAll('#scene > .module')) ro.observe(m);
+}
 document.addEventListener('change', (e) => {
   const mod = e.target.closest('[data-module]');
   if (mod) { lastModule = mod.dataset.module; redrawSpokes(); }
@@ -51,10 +60,26 @@ const out = $('#prompt-output');
 const actionButtons = () => [$('#generate-btn'), $('#batch-run'), ...document.querySelectorAll('[data-preset]')];
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = { generator: null, prompt: '', semantic: false, lastWasBatch: false };
-const log = createLog(localStorage);
+const log = createLog(store);
 window.__reactor = state;
 
-function setStatus(s) { $('#core-status').textContent = s; $('#sb-core').textContent = s; }
+const PLACEHOLDER = out.placeholder;
+function setStatus(s) {
+  $('#core-status').textContent = s;
+  $('#sb-core').textContent = s;
+  if (s !== 'FAULT') {
+    document.documentElement.classList.remove('fault');
+    $('#statusbar .on').textContent = '● SYS ONLINE';
+    out.placeholder = PLACEHOLDER;
+  }
+}
+/** FAULT state (spec §10): accent-coloured status, a message in the hub, no effects. */
+function fault(message) {
+  setStatus('FAULT');
+  document.documentElement.classList.add('fault');
+  $('#statusbar .on').textContent = '● SYS FAULT';
+  out.placeholder = message;
+}
 function setReady(ok) { for (const b of actionButtons()) b.disabled = !ok; }
 
 function show(prompt) {
@@ -102,7 +127,7 @@ async function run(produce) {
     playGenerateFx(document, { reducedMotion: reducedMotion() });
   } catch (err) {
     console.error(err);
-    setStatus('FAULT');
+    fault('Generation failed. Try again.');
   }
 }
 
@@ -192,7 +217,7 @@ export async function runBatch(count) {
     playGenerateFx(document, { reducedMotion: reducedMotion() });
   } catch (err) {
     console.error(err);
-    setStatus('FAULT');
+    fault('Batch failed. Try again.');
   } finally {
     $('#sb-extra').textContent = '';
     setReady(true);
@@ -212,7 +237,7 @@ async function boot() {
     // DataLoader swallows per-file failures and stores {} instead; treat any empty file as a fault.
     const missing = loader.getFileList().filter((f) => !Object.keys(loader.data[f.replace('.json', '')] || {}).length);
     if (missing.length) {
-      setStatus('FAULT');
+      fault(`Prompt data failed to load (${missing.length} of ${loader.getFileList().length} files). Reload the page.`);
       $('#sb-extra').textContent = `DATA MISSING ${missing.length}/${loader.getFileList().length}`;
       return;
     }
@@ -221,7 +246,7 @@ async function boot() {
     setReady(true);
   } catch (err) {
     console.error(err);
-    setStatus('FAULT');
+    fault('Prompt data failed to load. Reload the page.');
   }
 }
 boot();
