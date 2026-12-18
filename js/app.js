@@ -39,3 +39,132 @@ document.addEventListener('change', (e) => {
   const mod = e.target.closest('[data-module]');
   if (mod) { lastModule = mod.dataset.module; redrawSpokes(); }
 });
+
+// ---- Generate flow -------------------------------------------------------
+import { buildPreferences } from './preferences.js';
+import { readValues } from './render.js';
+import { countStats } from './text.js';
+import { createLog } from './log.js';
+import { playGenerateFx } from './fx.js';
+
+const out = $('#prompt-output');
+const actionButtons = () => [$('#generate-btn'), $('#batch-run'), ...document.querySelectorAll('[data-preset]')];
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state = { generator: null, prompt: '', semantic: false, lastWasBatch: false };
+const log = createLog(localStorage);
+window.__reactor = state;
+
+function setStatus(s) { $('#core-status').textContent = s; $('#sb-core').textContent = s; }
+function setReady(ok) { for (const b of actionButtons()) b.disabled = !ok; }
+
+function show(prompt) {
+  state.prompt = prompt;
+  out.value = prompt;
+  updateCounts();
+}
+function updateCounts() {
+  const { chars, words } = countStats(out.value);
+  $('#char-count').textContent = `${chars} ch`;
+  $('#word-count').textContent = `${words} w`;
+  const has = out.value.trim().length > 0;
+  $('#copy-btn').disabled = !has;
+  $('#download-btn').disabled = !has;
+}
+
+export function renderLog() {
+  const list = $('#log-list');
+  const entries = log.list();
+  $('#log-empty').hidden = entries.length > 0;
+  list.replaceChildren(...entries.slice(0, 200).map((e) => {
+    const li = document.createElement('li');
+    li.dataset.id = e.id;
+    const b = document.createElement('button');
+    b.type = 'button';
+    const ts = document.createElement('span'); ts.className = 'ts';
+    ts.textContent = new Date(e.ts).toTimeString().slice(0, 8);
+    const t = document.createElement('span'); t.className = 'txt';
+    t.textContent = e.text.length > 80 ? `${e.text.slice(0, 80)}…` : e.text;
+    b.append(ts, t); li.append(b);
+    return li;
+  }));
+}
+
+async function run(produce) {
+  if (!state.generator) return;
+  setStatus('WORKING');
+  try {
+    const prompt = await produce();
+    show(prompt);
+    log.add(prompt);
+    state.lastWasBatch = false;
+    renderLog();
+    setStatus('READY');
+    playGenerateFx(document, { reducedMotion: reducedMotion() });
+  } catch (err) {
+    console.error(err);
+    setStatus('FAULT');
+  }
+}
+
+const generate = () => run(() => state.generator.generatePrompt(buildPreferences(readValues(document), state.semantic)));
+function generatePreset(theme) {
+  const overrides = { semanticStack: state.semantic };
+  if (theme === 'natural' || theme === 'fantasy') overrides.lightingMood = 'bright'; // as V1
+  return run(() => state.generator.generateThemed(theme, overrides));
+}
+
+$('#generate-btn').addEventListener('click', generate);
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); if (!$('#generate-btn').disabled) generate(); }
+});
+for (const b of document.querySelectorAll('[data-preset]')) b.addEventListener('click', () => generatePreset(b.dataset.preset));
+out.addEventListener('input', () => { state.prompt = out.value; updateCounts(); });
+
+$('#semantic-toggle').addEventListener('click', (e) => {
+  state.semantic = !state.semantic;
+  e.currentTarget.setAttribute('aria-pressed', String(state.semantic));
+  e.currentTarget.textContent = `Semantic: ${state.semantic ? 'on' : 'off'}`;
+  if (state.generator && state.prompt && !state.lastWasBatch) {
+    show(state.generator.transformPromptFormat(state.prompt, { semanticStack: state.semantic }));
+  }
+});
+
+$('#copy-btn').addEventListener('click', async (e) => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(out.value); b.textContent = 'Copied'; } catch { b.textContent = 'Failed'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+});
+
+function downloadText(text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  a.download = `prompt-batch-${new Date().toISOString().slice(0, 10)}.txt`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('#download-btn').addEventListener('click', () => { if (out.value.trim()) downloadText(out.value); });
+
+async function boot() {
+  setReady(false);
+  setStatus('BOOT');
+  renderLog();
+  updateCounts();
+  try {
+    const loader = new window.DataLoader();
+    await loader.loadAllData();
+    // DataLoader swallows per-file failures and stores {} instead; treat any empty file as a fault.
+    const missing = loader.getFileList().filter((f) => !Object.keys(loader.data[f.replace('.json', '')] || {}).length);
+    if (missing.length) {
+      setStatus('FAULT');
+      $('#sb-extra').textContent = `DATA MISSING ${missing.length}/${loader.getFileList().length}`;
+      return;
+    }
+    state.generator = new window.PromptGenerator(loader);
+    setStatus('IDLE');
+    setReady(true);
+  } catch (err) {
+    console.error(err);
+    setStatus('FAULT');
+  }
+}
+boot();
