@@ -1,40 +1,95 @@
-# Female Prompt Generator V2 – Reactor // twin ring
+# Aurora Portrait Prompter
 
-Nytt gränssnitt för Female Prompt Generator (Flux Krea). Prompten sitter i ett nav i mitten och valgrupperna runt om,
-kopplade med ekrar. Två ringar roterar åt varsitt håll runt navet; vid **GENERATE** gör de ett snabbt varv, pulser går
-ut längs ekrarna och en skanningslinje sveper över navet.
+**Detailed female portrait prompts for Flux Krea, built in your browser.**
 
-**Generatorn är orörd:** `generator.js`, `data-loader.js` och `data/*.json` är kopierade byte för byte från V1.
-Bara UI-lagret är nytt, och det skickar exakt samma inställningar till generatorn som V1.
+Describing a portrait from scratch takes time: hair, skin, eyes, outfit, fabric, accessories, pose, setting and light.
+Aurora Portrait Prompter writes all of it for you. Turn the dials you care about, leave the rest to chance, and press
+**Generate**. You get one rich, ready-to-paste prompt, or a batch of up to 1000.
 
-## Funktioner
+### ▶ [Open Aurora Portrait Prompter](https://astraltrance.github.io/Astraltrance-Granular-Female-Portrait-Prompt-Generator-V2/)
 
-- Alla reglage från V1 som segmentknappar, i modulerna A0–B2. Tooltips från V1.
-- Presets (Fantasy, Modern, Vintage, Natural), Semantic-läge, Copy, Download .txt, Ctrl/Cmd+Enter.
-- **Logg (B3):** varje prompt sparas i webbläsaren (upp till 1000). Klicka på en post för att ta tillbaka den.
-- **Batch:** 1–1000 prompter rakt in i loggen. Download efter en batch sparar hela batchen.
-- **Teman:** Auto (följer datorns dag/natt), Day, Night, Amber, Red, Green, Blueprint, Neon.
-- Respekterar *minska rörelse* i operativsystemet. Fungerar på surfplatta och mobil.
-- Monologue-påskägget finns kvar i statusraden.
+Free, no sign-up, and nothing to install. It runs entirely in your browser.
 
-## Köra lokalt
+![Aurora Portrait Prompter in the Amber theme: option modules around a central prompt hub](docs/screenshots/amber.png)
 
-Sidan är statisk. Den behöver bara serveras över HTTP (datafilerna hämtas med `fetch`):
+## Who it is for
+
+- **Flux Krea users** who want varied, detailed portraits without writing every prompt by hand.
+- **AI artists and illustrators** looking for fresh character ideas or reference looks.
+- **Anyone building datasets or testing models** who needs many distinct prompts quickly.
+- **Writers and game makers** who want quick character descriptions to spark ideas.
+
+The prompts are plain text, so they also work in other text-to-image tools.
+
+## What you can control
+
+Every option can be left as it is for variety, or set exactly how you want it.
+
+| Group | Options |
+|---|---|
+| **Base** | Clothing style (casual, formal, cultural, beach/summer), art style (photorealistic, editorial, artistic, anime, cartoon, painting, digital art, vintage), setting (natural, urban, fantasy, historical) |
+| **Appearance** | Hair variation, hair effects from natural to fantasy colours |
+| **Outfit & fabric** | Embellishments, fashion logic for realistic combinations, colour boldness, outfit diversity, a complete outfit or a single piece |
+| **Accessories** | Jewelry, headwear and eyewear: off, random or always |
+| **Scene** | Pose and lighting mood (neutral, daylight, cinematic) |
+
+Short on time? The **Fantasy**, **Modern**, **Vintage** and **Natural** presets give you a themed prompt in one click.
+
+## Example output
+
+With the **Natural** preset:
+
+> A mature woman, flawless light beige skin, hooded brown eyes gazing into the distance, with a pensive expression,
+> grazing-shoulders metallic butter blonde hair in wispy texture styled in top knot with side part, wearing a
+> body-hugging midi dress, fit-and-flare, button details, thin texture with a square neckline and cold-shoulder cutouts
+> in rich bright copper chenille with softly colored bright tangerine accent trim, pinstripe pattern with fur trim
+> throughout, creating a bespoke look, balanced with complementary warm and cool tones under radiant daylight positioned
+> in a forest, enveloping the scene in hazy summer sunlight from behind, dappled light filtering through trees,
+
+Every press of **Generate** gives a new combination.
+
+## Features
+
+- **One click to a full prompt.** Copy it, or download it as a `.txt` file. <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> generates too.
+- **Batches of up to 1000 prompts.** Download the whole batch as one text file, ready for scripts and queues.
+- **Prompt log.** Your last 1000 prompts are kept in your browser. Click one to bring it back.
+- **Semantic mode.** Switch to a compact, comma-separated keyword style.
+- **Eight colour themes.** Auto follows your computer's light and dark mode, and there are high-contrast themes:
+  Day, Night, Amber, Red, Green, Blueprint and Neon.
+- **Works everywhere.** Desktop, tablet and phone, with full keyboard support. Animations switch off if your system
+  asks for reduced motion.
+- **Private.** Prompts are generated on your device. Nothing is uploaded and there is no account.
+
+<p>
+  <img src="docs/screenshots/blueprint.png" alt="The Blueprint theme" width="68%">
+  <img src="docs/screenshots/mobile-day.png" alt="The Day theme on a phone" width="22%">
+</p>
+
+## How to use it
+
+1. Open the [app](https://astraltrance.github.io/Astraltrance-Granular-Female-Portrait-Prompt-Generator-V2/).
+2. Set the options you care about. Leave the rest as they are for more variety.
+3. Press **Generate**, or pick a preset.
+4. Copy the prompt into Flux Krea, or any image generator you like.
+
+**Tip:** changing a few options at a time and generating again is the fastest way to explore a look.
+The log keeps every result, so nothing is lost.
+
+## Run it yourself
+
+The app is a static web page with no build step. Clone the repository and serve the folder:
 
 ```bash
 npm start
 ```
 
-Öppna sedan http://127.0.0.1:8080/. GitHub Pages fungerar direkt från repots rot.
+Then open http://127.0.0.1:8080/. Any static web host works, GitHub Pages included.
 
-## Tester
+## Contributing
 
-```bash
-npm test
-```
+Bug reports and ideas are welcome in [Issues](https://github.com/Astraltrance/Astraltrance-Granular-Female-Portrait-Prompt-Generator-V2/issues).
 
-Enhetstester körs med Node (`node --test`), end-to-end-tester med Playwright och Chromium. Playwright är inget beroende i
-`package.json`: testerna använder en lokal installation om den finns, annars den globala (`npm root -g`). En gång per dator:
+To run the tests (Node 22+ and a global Playwright with Chromium):
 
 ```bash
 npm i -g playwright
@@ -44,7 +99,9 @@ npm i -g playwright
 npx playwright install chromium
 ```
 
-## Dokument
+```bash
+npm test
+```
 
-- Design: `docs/superpowers/specs/2026-12-18-reactor-twin-ring-ui-design.md`
-- Plan: `docs/superpowers/plans/2026-12-18-reactor-twin-ring-ui.md`
+The prompt engine lives in `generator.js`, `data-loader.js` and `data/*.json`; the interface is in `index.html`,
+`js/` and `css/`. Design notes are in `docs/`.
