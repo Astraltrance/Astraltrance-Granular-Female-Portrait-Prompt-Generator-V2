@@ -1,7 +1,7 @@
 # Designdokument: Aurora-nod för ComfyUI
 
 **Datum:** 2026-12-22
-**Status:** Väntar på godkännande
+**Status:** Godkänd 2026-12-22
 **Beslutat av användaren:** egen nod med dagens motor i webbläsaren (väg 2)
 
 Punkter märkta **[förslag]** är inte uttryckligen beslutade och kan ändras vid genomläsningen.
