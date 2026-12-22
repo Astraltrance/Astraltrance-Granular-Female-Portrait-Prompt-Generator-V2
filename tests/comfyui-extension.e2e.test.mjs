@@ -86,3 +86,7 @@ test('data failure shows one error', () => withComfy({ failing: 'poses.json' }, 
 test('other nodes are left alone', () => withComfy({}, async (page) => {
   assert.equal(await page.evaluate(() => window.app.createNode('KSampler', [['seed', 1]]).widgets.length), 1);
 }));
+
+test('a new node is taller, so several lines of the prompt show', () => withComfy({}, async (page) => {
+  assert.deepEqual(await page.evaluate(() => window.node.size), [400, 660]);
+}));

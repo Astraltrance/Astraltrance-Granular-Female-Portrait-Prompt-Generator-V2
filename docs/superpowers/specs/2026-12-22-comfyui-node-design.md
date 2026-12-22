@@ -38,10 +38,10 @@ Prompten ska genereras direkt i ComfyUI, så att man slipper kopiera och klistra
 │ ... 13 reglage till                  │
 │ Semantic          [Off]              │ text
 │ New prompt        [Every run     ▾]  │ ───►  CLIP Text Encode
-│ [ Generate ]                         │
 │ ┌──────────────────────────────────┐ │
 │ │ A mature woman, flawless light…  │ │
 │ └──────────────────────────────────┘ │
+│ [ Generate ]                         │
 └──────────────────────────────────────┘
 ```
 
@@ -134,5 +134,9 @@ Filernas inre struktur, exakt utseende på felmeddelanden, nodens standardstorle
 - Motorn körs utanför webbsidan. 1 000 prompter med slumpade inställningar gav 1 000 olika, icke-tomma texter på under 1 ms per prompt. Testet hoppade över stiljusteringarna för anime och måleri.
 - I ComfyUI:s frontend 1.62.3 anropas `beforeQueued` före varje köat jobb, utan att resultatet inväntas.
 
+**Kontrollerat efter bygget, i ComfyUI 0.50.0 med frontend 1.62.3**
+- Alla kontroller i §7 passerar i både den klassiska vyn och Nodes 2.0, även i en subgraph och via API.
+- "Run (On Change)" tillsammans med *Every run* kör om och om igen. ComfyUI:s egen slumpade seed gör likadant. Det står i README.
+
 **Inte kontrollerat**
-- Noden i en riktig ComfyUI, i båda nodvyerna och inuti subgraphs. Det görs under bygget.
+- Äldre versioner av ComfyUI, Windows och macOS, samt bildgenerering med en riktig modell.

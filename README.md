@@ -75,6 +75,41 @@ Every press of **Generate** gives a new combination.
 **Tip:** changing a few options at a time and generating again is the fastest way to explore a look.
 The log keeps every result, so nothing is lost.
 
+## Use it in ComfyUI
+
+The same generator is available as a ComfyUI node, so there is nothing to copy and paste.
+
+<img src="docs/screenshots/comfyui-node.png" alt="The Aurora Portrait Prompter node in ComfyUI, connected to CLIP Text Encode" width="60%">
+
+**Install.** Open a terminal in `ComfyUI/custom_nodes` and run:
+
+```bash
+git clone https://github.com/Astraltrance/Astraltrance-Granular-Female-Portrait-Prompt-Generator-V2.git
+```
+
+Restart ComfyUI. Nothing else needs to be installed. To update later, run `git pull` in the new folder and restart.
+
+**Use.**
+
+1. Double-click the canvas, search for **Aurora** and add **Aurora Portrait Prompter**.
+2. Connect its **text** output to the **text** input of your CLIP Text Encode node.
+3. Set the options you care about and press **Run**.
+
+| New prompt | What happens when you press Run |
+|---|---|
+| **Every run** | Every queued job gets a new prompt. Queue 20 and you get 20 different ones. |
+| **Keep** | The text in the box is used as it is, including your own edits. |
+
+**Generate** writes a new prompt without running anything. To use exactly that one, set **New prompt** to **Keep** first.
+The text is saved with your workflow, and with your images when they include workflow metadata.
+
+**Good to know**
+
+- New prompts are made in the browser. If you run a workflow through the API, the saved text is used.
+- With **Every run**, avoid ComfyUI's **Run (On Change)**: each new prompt counts as a change, so it keeps running.
+  A random seed does the same.
+- Tested with ComfyUI 0.50.0, in both the classic node view and Nodes 2.0. Older versions have not been tested.
+
 ## Run it yourself
 
 The app is a static web page with no build step. Clone the repository and serve the folder:
@@ -89,7 +124,7 @@ Then open http://127.0.0.1:8080/. Any static web host works, GitHub Pages includ
 
 Bug reports and ideas are welcome in [Issues](https://github.com/Astraltrance/Astraltrance-Granular-Female-Portrait-Prompt-Generator-V2/issues).
 
-To run the tests (Node 22+ and a global Playwright with Chromium):
+To run the tests (Node 22+, Python 3 and a global Playwright with Chromium):
 
 ```bash
 npm i -g playwright
@@ -104,4 +139,4 @@ npm test
 ```
 
 The prompt engine lives in `generator.js`, `data-loader.js` and `data/*.json`; the interface is in `index.html`,
-`js/` and `css/`. Design notes are in `docs/`.
+`js/` and `css/`. The ComfyUI node is `__init__.py` and `comfyui/`. Design notes are in `docs/`.

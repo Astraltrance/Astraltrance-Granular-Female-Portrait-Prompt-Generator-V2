@@ -7,7 +7,9 @@ export const app = {
 
   createNode(comfyClass, fields) {
     const node = {
-      comfyClass, mode: 0, inputs: [], widgets: fields.map(([name, value]) => ({ name, value })),
+      comfyClass, mode: 0, inputs: [], size: [400, 520],
+      setSize(size) { this.size = size; },
+      widgets: fields.map(([name, value]) => ({ name, value })),
       addWidget(type, name, value, callback, options) {
         const w = { type, name, value, callback, options };
         this.widgets.push(w);
