@@ -1,7 +1,7 @@
 // Node logic without any ComfyUI imports, so it can be tested on its own. Importing it has no side effects.
 
 const LOADING = 'Prompt data is still loading. Try again in a moment.';
-const LOAD_FAILED = 'Prompt engine failed to load. Restart ComfyUI and reload the page.';
+export const LOAD_FAILED = 'Prompt engine failed to load. Restart ComfyUI and reload the page.';
 const CREATE_FAILED = 'Could not create a prompt. Try again.';
 const SKIPPED_MODES = [2, 4]; // LiteGraph: muted, bypassed
 
