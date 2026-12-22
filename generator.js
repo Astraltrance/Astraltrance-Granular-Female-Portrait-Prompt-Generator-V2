@@ -335,7 +335,11 @@ components.mood = (components.mood || '').replace(
     // Main generation method - UPDATED
     async generatePrompt(preferences = {}, options = {}) {
         await this.ensureDataReady();
+        return this.generatePromptSync(preferences);
+    }
 
+    // Same as generatePrompt, for callers that cannot await. The data must already be loaded.
+    generatePromptSync(preferences = {}) {
         const normalizedPreferences = this.normalizePreferences(preferences);
         this.backfillPreferenceDefaults(preferences, normalizedPreferences);
 
