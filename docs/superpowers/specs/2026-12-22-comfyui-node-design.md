@@ -105,6 +105,8 @@ Prompten ska genereras direkt i ComfyUI, så att man slipper kopiera och klistra
 | Körning via API | Den sparade texten används. Ingen ny prompt skapas |
 | Noden är avstängd (mute/bypass) | Ingen ny prompt skapas |
 | `prompt` matas från en annan nod | Den inkommande texten används och inget genereras |
+| Fält som visas utanpå en subgraph | Värdet på utsidan gäller, och en ny prompt skrivs där. Varje kopia av subgraphen får sin egen |
+| Ett sparat reglageval finns inte längre | Standardvärdet används och jobbet körs |
 
 ## 7. Test och klart när
 

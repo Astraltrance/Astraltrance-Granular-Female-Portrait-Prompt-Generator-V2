@@ -1,5 +1,6 @@
 """Tests for the ComfyUI node that need neither ComfyUI nor aiohttp: python3 -m unittest tests/comfyui_node_test.py"""
 import importlib.util
+import inspect
 import unittest
 from pathlib import Path
 
@@ -38,6 +39,12 @@ class NodeTest(unittest.TestCase):
         self.assertEqual(self.Node.RETURN_NAMES, ("text",))
         self.assertEqual(self.Node.CATEGORY, "Aurora")
         self.assertTrue(callable(getattr(self.Node, self.Node.FUNCTION)))
+
+    def test_unknown_control_value_does_not_block_the_job(self):
+        # Taking **kwargs makes ComfyUI skip its own list check; the browser falls back to the default.
+        kinds = {p.kind for p in inspect.signature(self.Node.VALIDATE_INPUTS).parameters.values()}
+        self.assertIn(inspect.Parameter.VAR_KEYWORD, kinds)
+        self.assertIs(self.Node.VALIDATE_INPUTS(pose="Gone", new_prompt="Keep", prompt="text"), True)
 
 
 class RoutesTest(unittest.TestCase):

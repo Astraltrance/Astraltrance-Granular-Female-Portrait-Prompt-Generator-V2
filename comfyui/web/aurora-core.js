@@ -5,6 +5,8 @@ export const LOAD_FAILED = 'Prompt engine failed to load. Restart ComfyUI and re
 const CREATE_FAILED = 'Could not create a prompt. Try again.';
 const SKIPPED_MODES = [2, 4]; // LiteGraph: muted, bypassed
 
+const SUBGRAPH_INPUT = '-10'; // LiteGraph: origin_id of a link that comes from the subgraph's own input
+
 const fieldName = (control) => control.name.replaceAll('-', '_');
 
 /** Loads the web app's engine and data. Rejects if any file is missing. */
@@ -50,19 +52,56 @@ export function createEngineState(promise) {
   return state;
 }
 
+/** Every way from the node's graph out to the root, as lists of subgraph nodes, innermost first. */
+function hostPaths(graph) {
+  const root = graph?.rootGraph;
+  if (!root || root === graph) return [[]];
+  const hosts = [];
+  const seen = new Set();
+  const visit = (g) => {
+    if (seen.has(g)) return;
+    seen.add(g);
+    for (const n of g.nodes) {
+      if (!n.isSubgraphNode?.()) continue;
+      if (n.subgraph === graph) hosts.push(n);
+      visit(n.subgraph);
+    }
+  };
+  visit(root);
+  return hosts.flatMap((host) => hostPaths(host.graph).map((path) => [host, ...path]));
+}
+
+/** The widget that decides a field's value (a subgraph can show it on the outside), and whether another node feeds it. */
+function findField(node, name, path) {
+  let widget = node.widgets.find((w) => w.name === name);
+  let input = node.inputs?.find((i) => i.widget?.name === name);
+  let { graph } = node;
+  for (const host of path) {
+    if (input?.link == null) break;
+    const link = graph.getLink(input.link);
+    if (String(link?.origin_id) !== SUBGRAPH_INPUT) break;
+    const slot = graph.inputs[link.origin_slot];
+    input = host.inputs.find((i) => i.name === slot.name);
+    widget = (input && host.getWidgetFromSlot(input)) ?? widget;
+    graph = host.graph;
+  }
+  return { widget, connected: input?.link != null };
+}
+
 /** Adds the Generate button and makes a new prompt before every queued job. */
 export function attachAurora(node, state, notify) {
   const widget = (name) => node.widgets.find((w) => w.name === name);
-  const prompt = widget('prompt');
+  const names = node.widgets.map((w) => w.name);
 
   /** Writes a new prompt. Returns false, after telling the user, if there is none to write. */
-  function generate() {
+  function generate(path) {
     if (state.status !== 'ready') {
       notify(state.status === 'loading' ? LOADING : LOAD_FAILED);
       return false;
     }
     try {
-      prompt.value = state.engine.generate(Object.fromEntries(node.widgets.map((w) => [w.name, w.value])));
+      const fields = Object.fromEntries(names.map((name) => [name, findField(node, name, path).widget.value]));
+      findField(node, 'prompt', path).widget.value = state.engine.generate(fields);
       return true;
     } catch (error) {
       console.error('[Aurora]', error);
@@ -72,17 +111,20 @@ export function attachAurora(node, state, notify) {
   }
 
   // ComfyUI calls this once per queued job and reads the widgets right after, without waiting: keep it synchronous.
-  prompt.beforeQueued = () => {
-    const connected = node.inputs?.some((i) => i.widget?.name === 'prompt' && i.link != null);
-    if (widget('new_prompt').value !== 'Every run' || SKIPPED_MODES.includes(node.mode) || connected) return;
-    // An empty prompt stops the job in Python; an old one would run unnoticed.
-    if (!generate()) prompt.value = '';
+  widget('prompt').beforeQueued = () => {
+    for (const path of hostPaths(node.graph)) {
+      if ([node, ...path].some((n) => SKIPPED_MODES.includes(n.mode))) continue;
+      const prompt = findField(node, 'prompt', path);
+      if (prompt.connected || findField(node, 'new_prompt', path).widget.value !== 'Every run') continue;
+      // An empty prompt stops the job in Python; an old one would run unnoticed.
+      if (!generate(path)) prompt.widget.value = '';
+    }
   };
 
   // Last on purpose: ComfyUI saves widget values by position, so a button between fields could shift them.
   const button = node.addWidget('button', 'Generate', null, async () => {
     await state.done;
-    generate();
+    for (const path of hostPaths(node.graph)) generate(path);
   }, { serialize: false });
   button.serialize = false;
 

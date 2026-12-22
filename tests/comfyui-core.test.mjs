@@ -173,6 +173,107 @@ test('two nodes are independent', async () => {
   assert.equal(b.w('prompt').value, 'b text');
 });
 
+// ---- Fields shown on the outside of a subgraph -----------------------------
+// ComfyUI has used both a number and a string for the id of the subgraph's input.
+let inputId = '-10';
+/** Puts the node in a subgraph with `exposed` fields, used by one host node per entry in `hosts`. */
+function inSubgraph(node, exposed, hosts) {
+  const root = { nodes: [] };
+  root.rootGraph = root;
+  const links = new Map(exposed.map((_, i) => [i + 1, { origin_id: inputId, origin_slot: i }]));
+  const subgraph = { rootGraph: root, nodes: [node], inputs: exposed.map((name) => ({ name })), getLink: (id) => links.get(id) };
+  node.graph = subgraph;
+  node.inputs = exposed.map((name, i) => ({ widget: { name }, link: i + 1 }));
+  root.nodes = hosts.map(({ mode = 0, linked = [], ...values }) => {
+    const host = {
+      mode, graph: root, subgraph, isSubgraphNode: () => true,
+      inputs: exposed.map((name) => ({ name, link: linked.includes(name) ? 99 : null })),
+      widgets: exposed.map((name) => ({ name, value: values[name] })),
+      getWidgetFromSlot: (input) => host.widgets.find((w) => w.name === input.name),
+    };
+    return host;
+  });
+  root.getLink = () => ({ origin_id: 7, origin_slot: 0 });
+  return root.nodes;
+}
+const hostValue = (host, name) => host.widgets.find((w) => w.name === name).value;
+
+test('a prompt shown on the subgraph gets the new prompt', async () => {
+  const { node } = await attached(counter());
+  const [host] = inSubgraph(node, ['prompt'], [{ prompt: 'OLD' }]);
+  node.queue();
+  assert.equal(hostValue(host, 'prompt'), 'prompt 1');
+});
+
+test('numeric subgraph input ids work too', async () => {
+  const { node } = await attached(counter());
+  inputId = -10;
+  const [host] = inSubgraph(node, ['prompt'], [{ prompt: 'OLD' }]);
+  inputId = '-10';
+  node.queue();
+  assert.equal(hostValue(host, 'prompt'), 'prompt 1');
+});
+
+test('a control shown on the subgraph is the one that counts', async () => {
+  const engine = counter();
+  const { node } = await attached(engine);
+  inSubgraph(node, ['pose'], [{ pose: 'Off' }]);
+  assert.equal(node.queue(), 'prompt 1');
+  assert.equal(engine.calls[0].pose, 'Off');
+  assert.equal(engine.calls[0].headwear, 'Random');
+});
+
+test('Keep shown on the subgraph protects the text', async () => {
+  const engine = counter();
+  const { node } = await attached(engine);
+  inSubgraph(node, ['new_prompt'], [{ new_prompt: 'Keep' }]);
+  node.w('prompt').value = 'my own text';
+  assert.equal(node.queue(), 'my own text');
+  assert.equal(engine.calls.length, 0);
+});
+
+test('a prompt fed to the subgraph from another node is skipped', async () => {
+  const engine = counter();
+  const { node } = await attached(engine);
+  inSubgraph(node, ['prompt'], [{ prompt: 'x', linked: ['prompt'] }]);
+  node.queue();
+  assert.equal(engine.calls.length, 0);
+});
+
+test('two copies of a subgraph each get their own prompt', async () => {
+  const engine = counter();
+  const { node } = await attached(engine);
+  const [a, b] = inSubgraph(node, ['prompt', 'pose'], [{ prompt: '', pose: 'Off' }, { prompt: '', pose: 'Always' }]);
+  node.queue();
+  assert.deepEqual([hostValue(a, 'prompt'), hostValue(b, 'prompt')], ['prompt 1', 'prompt 2']);
+  assert.deepEqual(engine.calls.map((c) => c.pose), ['Off', 'Always']);
+});
+
+test('a bypassed subgraph is skipped', async () => {
+  const engine = counter();
+  const { node } = await attached(engine);
+  inSubgraph(node, ['prompt'], [{ prompt: 'x', mode: 4 }]);
+  node.queue();
+  assert.equal(engine.calls.length, 0);
+});
+
+test('fields shown through two levels of subgraphs', async () => {
+  const { node } = await attached(counter());
+  const [inner] = inSubgraph(node, ['prompt'], [{ prompt: 'OLD' }]);
+  const [outer] = inSubgraph(inner, ['prompt'], [{ prompt: 'OLD' }]);
+  inner.inputs = [{ name: 'prompt', link: 1 }];
+  node.graph.rootGraph = outer.graph;
+  node.queue();
+  assert.equal(hostValue(outer, 'prompt'), 'prompt 1');
+});
+
+test('Generate writes to the prompt shown on the subgraph', async () => {
+  const { node } = await attached(counter());
+  const [host] = inSubgraph(node, ['prompt'], [{ prompt: 'OLD' }]);
+  await node.w('Generate').callback();
+  assert.equal(hostValue(host, 'prompt'), 'prompt 1');
+});
+
 // ---- loadEngine with the real engine files ---------------------------------
 const realFetch = globalThis.fetch;
 const [realLog, realWarn] = [console.log, console.warn];

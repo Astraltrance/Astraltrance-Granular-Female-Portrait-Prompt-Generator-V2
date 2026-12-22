@@ -119,6 +119,12 @@ class AuroraPortraitPrompter:
         required["prompt"] = ("STRING", {"multiline": True, "default": "", "dynamicPrompts": False})
         return {"required": required}
 
+    @classmethod
+    def VALIDATE_INPUTS(cls, **controls):
+        # Replaces ComfyUI's list check, so a workflow saved with an option that no longer exists still runs.
+        # The browser has already used the default instead, and run() ignores the controls.
+        return True
+
     def run(self, prompt, **controls):
         if not prompt.strip():
             raise ValueError("No prompt. Press Generate first.")
