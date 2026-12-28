@@ -140,3 +140,8 @@ npm test
 
 The prompt engine lives in `generator.js`, `data-loader.js` and `data/*.json`; the interface is in `index.html`,
 `js/` and `css/`. The ComfyUI node is `__init__.py` and `comfyui/`. Design notes are in `docs/`.
+`js/` and `css/`. Design notes are in `docs/`.
+
+## Content
+
+All prompts describe fictional adult women. `tests/safety.test.mjs` checks this on every push.
