@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Aurora Portrait Prompter – detailed female portrait prompts for Flux Krea, in the browser",
   "scripts": {
-    "test": "node --test --test-concurrency=1 \"tests/**/*.test.mjs\"",
+    "test": "node --test --test-concurrency=1 \"tests/**/*.test.mjs\" && python3 -m unittest tests/comfyui_node_test.py",
     "start": "node tests/helpers/serve-cli.mjs"
   }
 }
