@@ -70,7 +70,7 @@ normalizePreferences(preferences = {}) {
 // === ANIME SUBJECT AGE FIX (pre-filter) ===
 if (this.isAnimeActive(preferences, preferences.artStyle)) {
   if (components.subject) {
-    components.subject = components.subject.replace(/\bmature\b/gi, 'young');
+    components.subject = this.adaptSubjectForAnime(components.subject);
   }
 }
         return components;
@@ -124,7 +124,8 @@ adaptSubjectForAnime(subject) {
 
   // hard replacement of problematic age words that trigger realism
   return subject
-    .replace(/\bmature\b/gi, 'young')
+    .replace(/\ba mature\b/gi, 'An adult')
+    .replace(/\bmature\b/gi, 'adult')
     .replace(/\bmiddle[-\s]?aged\b/gi, 'adult')
     .replace(/\bolder\b/gi, 'elegant')
     .replace(/\baged\b/gi, 'adult')
@@ -379,23 +380,11 @@ return this.renderPrompt(components, { useSemanticStack });
         return results;
     }
 
-// === SUBJECT GENERATOR (Beachwear age safety fix) ===
+// === SUBJECT GENERATOR ===
+// Every entry in age_descriptors must be explicitly adult (checked by tests/safety.test.mjs).
 generateSubject(preferences = {}) {
-  // Pull all age descriptors and subject types
-  let ageDescriptors = this.dataLoader.getAllFrom('subjects.json', 'age_descriptors') || [];
+  const ageDescriptors = this.dataLoader.getAllFrom('subjects.json', 'age_descriptors') || [];
   const subjectTypes = this.dataLoader.getAllFrom('subjects.json', 'subject_types') || [];
-
-  // 🧩 If Beachwear is active, filter out mature / older age phrases
-  const style = (preferences?.clothingStyle || '').toLowerCase();
-  if (style === 'beachwear') {
-    ageDescriptors = ageDescriptors.filter(d =>
-      !/\bmature\b/i.test(d) &&
-      !/\bmiddle[-\s]?aged\b/i.test(d) &&
-      !/\bold(er|est)?\b/i.test(d)
-    );
-    // Safety fallback in case filtering removes all options
-    if (!ageDescriptors.length) ageDescriptors = ['young'];
-  }
 
   // Pick random age + subject
   const ageDescriptor = this.dataLoader.randomChoice(ageDescriptors);
@@ -692,7 +681,7 @@ pickStyleDescriptorForTone(lightingMood = '') {
 
   const brightBias = [
     'fresh','playful','minimalist','modern','romantic',
-    'chic','youthful','vibrant','lively','graceful','elegant'
+    'chic','vibrant','lively','graceful','elegant'
   ];
   const cineBias = [
     'dramatic','sophisticated','edgy','refined','avant-garde',
